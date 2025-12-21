@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwissVote - Realistic Voting Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      padding: 40px;
+      margin: 20px auto;
+      max-width: 800px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .id-card {
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      border-radius: 15px;
+      padding: 30px;
+      color: white;
+      box-shadow: 0 8px 32px rgba(220, 38, 38, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .id-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,0.03) 2px,
+        rgba(255,255,255,0.03) 4px
+      );
+      animation: scan 3s linear infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(50%); }
+    }
+
+    .ballot-paper {
+      background: #FAFAFA;
+      border: 2px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+      position: relative;
+    }
+
+    .ballot-option {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      background: white;
+      border: 2px solid #E5E7EB;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .ballot-option:hover {
+      border-color: #3B82F6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .ballot-option.selected {
+      border-color: #22C55E;
+      background: #F0FDF4;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
+
+    .checkbox {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #9CA3AF;
+      border-radius: 6px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .ballot-option.selected .checkbox {
+      background: #22C55E;
+      border-color: #22C55E;
+    }
+
+    .ballot-option.selected .checkbox::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .canton-node {
+      display: inline-block;
+      background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin: 8px;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      font-weight: 600;
+      font-size: 14px;
+      animation: pulse-glow 2s ease-in-out infinite;
+      position: relative;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      }
+      50% {
+        box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5);
+      }
+    }
+
+    .receipt {
+      background: white;
+      border: 3px dashed #9CA3AF;
+      border-radius: 12px;
+      padding: 30px;
+      font-family: 'Courier New', monospace;
+      position: relative;
+    }
+
+    .receipt::before {
+      content: '✂';
+      position: absolute;
+      top: -15px;
+      left: 20px;
+      font-size: 24px;
+      background: white;
+      padding: 0 10px;
+      color: #9CA3AF;
+    }
+
+    .qr-code {
+      width: 120px;
+      height: 120px;
+      background:
+        repeating-linear-gradient(0deg, #000 0px, #000 8px, transparent 8px, transparent 16px),
+        repeating-linear-gradient(90deg, #000 0px, #000 8px, transparent 8px, transparent 16px);
+      margin: 20px auto;
+      border: 4px solid #000;
+    }
+
+    .step {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #E5E7EB;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22C55E 0%, #16A34A 100%);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,0.3),
+        transparent
+      );
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .lock-icon {
+      width: 80px;
+      height: 80px;
+      margin: 20px auto;
+      position: relative;
+    }
+
+    .lock-body {
+      width: 60px;
+      height: 40px;
+      background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+      border-radius: 8px;
+      position: absolute;
+      bottom: 0;
+      left: 10px;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .lock-shackle {
+      width: 40px;
+      height: 40px;
+      border: 8px solid #22C55E;
+      border-bottom: none;
+      border-radius: 20px 20px 0 0;
+      position: absolute;
+      top: 0;
+      left: 20px;
+    }
+
+    .checkmark {
+      width: 60px;
+      height: 60px;
+      margin: 20px auto;
+      position: relative;
+    }
+
+    .checkmark::before {
+      content: '';
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #22C55E;
+      animation: checkmark-pop 0.6s ease;
+    }
+
+    .checkmark::after {
+      content: '✓';
+      position: absolute;
+      color: white;
+      font-size: 36px;
+      font-weight: bold;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: checkmark-pop 0.6s ease 0.2s;
+    }
+
+    @keyframes checkmark-pop {
+      0% {
+        transform: scale(0);
+      }
+      50% {
+        transform: scale(1.2);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+      color: white;
+      padding: 16px 32px;
+      border-radius: 12px;
+      border: none;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .status-pending {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .status-verified {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .swiss-flag {
+      width: 40px;
+      height: 40px;
+      background: #DC2626;
+      border-radius: 4px;
+      position: relative;
+      display: inline-block;
+      margin: 0 10px;
+    }
+
+    .swiss-flag::before {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 24px;
+      background: white;
+      top: 8px;
+      left: 17px;
+    }
+
+    .swiss-flag::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 6px;
+      background: white;
+      top: 17px;
+      left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div style="background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 20px 40px; margin-bottom: 40px;">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 15px;">
+        <div class="swiss-flag"></div>
+        <h1 style="font-size: 32px; font-weight: 800; color: #1F2937; margin: 0;">SwissVote</h1>
+        <span style="color: #6B7280; font-size: 14px; font-weight: 500;">Realistic Demo</span>
+      </div>
+      <a href="index.html" style="color: #DC2626; text-decoration: none; font-weight: 600; font-size: 16px;">← Back to Main Demo</a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+
+    <!-- Progress Indicator -->
+    <div style="text-align: center; margin-bottom: 40px;">
+      <h2 style="font-size: 28px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Complete Voting Process</h2>
+      <p style="color: #6B7280; font-size: 16px;">Follow the secure voting journey from authentication to receipt</p>
+      <div class="progress-bar" style="max-width: 600px; margin: 30px auto;">
+        <div class="progress-fill" id="overall-progress" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Step 1: Authentication -->
+    <div class="card step" id="step1" style="animation-delay: 0s;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: #EEF2FF; padding: 12px 24px; border-radius: 20px; margin-bottom: 20px;">
+          <span style="color: #DC2626; font-weight: 700; font-size: 14px;">STEP 1</span>
+        </div>
+        <h3 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Voter Authentication</h3>
+        <p style="color: #6B7280;">Authenticate using your Swiss e-ID (Swiyu)</p>
+      </div>
+
+      <div class="id-card" style="max-width: 500px; margin: 0 auto;">
+        <div style="display: flex; justify-content: space-between; align-items: start; position: relative; z-index: 1;">
+          <div>
+            <div style="font-size: 12px; opacity: 0.8; margin-bottom: 10px;">SWISS ELECTRONIC IDENTITY</div>
+            <div style="font-size: 24px; font-weight: 700; margin-bottom: 20px;">SWIYU</div>
+            <div style="font-size: 14px; margin-bottom: 8px;">
+              <strong>Name:</strong> Maria Schneider
+            </div>
+            <div style="font-size: 14px; margin-bottom: 8px;">
+              <strong>ID:</strong> CHE-7890-1234-5678
+            </div>
+            <div style="font-size: 14px; margin-bottom: 8px;">
+              <strong>Canton:</strong> Zürich
+            </div>
+            <div style="font-size: 12px; opacity: 0.8; margin-top: 15px;">
+              Valid until: 31.12.2030
+            </div>
+          </div>
+          <div style="width: 80px; height: 100px; background: rgba(255,255,255,0.9); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 48px;">
+            👤
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <div class="status-badge status-verified" id="auth-status" style="opacity: 0;">
+          ✓ Identity Verified
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <button class="btn-primary" id="btn-authenticate">Authenticate with Swiyu</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Vote Casting -->
+    <div class="card step" id="step2" style="animation-delay: 0.2s; opacity: 0.3; pointer-events: none;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: #EEF2FF; padding: 12px 24px; border-radius: 20px; margin-bottom: 20px;">
+          <span style="color: #DC2626; font-weight: 700; font-size: 14px;">STEP 2</span>
+        </div>
+        <h3 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Cast Your Vote</h3>
+        <p style="color: #6B7280;">Select your choice on the ballot</p>
+      </div>
+
+      <div class="ballot-paper">
+        <div style="text-align: center; margin-bottom: 30px;">
+          <h4 style="font-size: 20px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">
+            National Referendum
+          </h4>
+          <p style="color: #6B7280; font-size: 14px;">
+            Should Switzerland adopt digital voting for federal elections?
+          </p>
+        </div>
+
+        <div class="ballot-option" data-vote="yes">
+          <div class="checkbox"></div>
+          <div style="flex: 1;">
+            <div style="font-size: 18px; font-weight: 700; color: #1F2937;">YES</div>
+            <div style="font-size: 14px; color: #6B7280;">I support digital voting</div>
+          </div>
+        </div>
+
+        <div class="ballot-option" data-vote="no">
+          <div class="checkbox"></div>
+          <div style="flex: 1;">
+            <div style="font-size: 18px; font-weight: 700; color: #1F2937;">NO</div>
+            <div style="font-size: 14px; color: #6B7280;">I do not support digital voting</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <button class="btn-primary" id="btn-submit-vote" disabled>Submit Vote</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Encryption -->
+    <div class="card step" id="step3" style="animation-delay: 0.4s; opacity: 0.3; pointer-events: none;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: #EEF2FF; padding: 12px 24px; border-radius: 20px; margin-bottom: 20px;">
+          <span style="color: #DC2626; font-weight: 700; font-size: 14px;">STEP 3</span>
+        </div>
+        <h3 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Vote Encryption</h3>
+        <p style="color: #6B7280;">Your vote is encrypted using ElGamal encryption</p>
+      </div>
+
+      <div style="text-align: center;">
+        <div class="lock-icon">
+          <div class="lock-shackle"></div>
+          <div class="lock-body"></div>
+        </div>
+        <div style="font-weight: 600; color: #22C55E; margin: 20px 0;">2048-bit ElGamal Encryption</div>
+        <div style="background: #F9FAFB; padding: 20px; border-radius: 12px; max-width: 600px; margin: 0 auto;">
+          <div style="font-family: 'Courier New', monospace; font-size: 12px; color: #6B7280; word-break: break-all; line-height: 1.6;" id="encrypted-vote">
+            Encrypted ballot data will appear here...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Canton Verification -->
+    <div class="card step" id="step4" style="animation-delay: 0.6s; opacity: 0.3; pointer-events: none;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: #EEF2FF; padding: 12px 24px; border-radius: 20px; margin-bottom: 20px;">
+          <span style="color: #DC2626; font-weight: 700; font-size: 14px;">STEP 4</span>
+        </div>
+        <h3 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Canton Network Verification</h3>
+        <p style="color: #6B7280;">Your vote is verified by multiple Swiss cantons</p>
+      </div>
+
+      <div style="background: #F9FAFB; padding: 30px; border-radius: 12px; text-align: center;">
+        <div id="canton-network" style="max-width: 700px; margin: 0 auto;">
+          <!-- Canton nodes will be added here -->
+        </div>
+        <div style="margin-top: 30px;">
+          <div class="status-badge status-pending" id="verification-status">
+            ⏳ Verification in progress...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Receipt -->
+    <div class="card step" id="step5" style="animation-delay: 0.8s; opacity: 0.3; pointer-events: none;">
+      <div style="text-align: center; margin-bottom: 30px;">
+        <div style="display: inline-block; background: #EEF2FF; padding: 12px 24px; border-radius: 20px; margin-bottom: 20px;">
+          <span style="color: #DC2626; font-weight: 700; font-size: 14px;">STEP 5</span>
+        </div>
+        <h3 style="font-size: 24px; font-weight: 700; color: #1F2937; margin-bottom: 10px;">Your Cryptographic Receipt</h3>
+        <p style="color: #6B7280;">Proof that your vote was counted - save this receipt!</p>
+      </div>
+
+      <div class="receipt" style="max-width: 500px; margin: 0 auto;">
+        <div style="text-align: center; margin-bottom: 20px;">
+          <h4 style="font-size: 18px; font-weight: 700; color: #1F2937;">VOTE RECEIPT</h4>
+          <div style="font-size: 12px; color: #6B7280; margin-top: 5px;" id="receipt-date">Date: --</div>
+        </div>
+
+        <div style="border-top: 2px dashed #9CA3AF; border-bottom: 2px dashed #9CA3AF; padding: 20px 0; margin: 20px 0;">
+          <div style="margin-bottom: 10px;">
+            <strong>Voter ID:</strong> <span style="color: #6B7280;" id="receipt-voter-id">CHE-****-****-****</span>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <strong>Ballot ID:</strong> <span style="color: #6B7280; font-family: 'Courier New', monospace; font-size: 12px;" id="receipt-ballot-id">--</span>
+          </div>
+          <div style="margin-bottom: 10px;">
+            <strong>Verification Hash:</strong>
+            <div style="color: #6B7280; font-family: 'Courier New', monospace; font-size: 11px; word-break: break-all; margin-top: 5px;" id="receipt-hash">--</div>
+          </div>
+        </div>
+
+        <div class="qr-code"></div>
+
+        <div style="text-align: center; margin-top: 20px;">
+          <div class="checkmark" id="final-checkmark" style="opacity: 0;"></div>
+          <div style="color: #22C55E; font-weight: 700; font-size: 18px;">VOTE VERIFIED & COUNTED</div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px;">
+        <button class="btn-primary" id="btn-download-receipt">Download Receipt (PDF)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Demo state
+    let selectedVote = null;
+    const cantonNames = ['Zürich', 'Bern', 'Luzern', 'Uri', 'Schwyz', 'Genève', 'Ticino'];
+
+    // Step 1: Authentication
+    document.getElementById('btn-authenticate').addEventListener('click', function() {
+      this.disabled = true;
+      this.textContent = 'Authenticating...';
+
+      setTimeout(() => {
+        document.getElementById('auth-status').style.opacity = '1';
+        this.textContent = '✓ Authenticated';
+
+        // Enable step 2
+        setTimeout(() => {
+          const step2 = document.getElementById('step2');
+          step2.style.opacity = '1';
+          step2.style.pointerEvents = 'auto';
+          updateProgress(20);
+          step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 500);
+      }, 2000);
+    });
+
+    // Step 2: Vote selection
+    document.querySelectorAll('.ballot-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.ballot-option').forEach(opt => opt.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedVote = this.dataset.vote;
+        document.getElementById('btn-submit-vote').disabled = false;
+      });
+    });
+
+    document.getElementById('btn-submit-vote').addEventListener('click', function() {
+      this.disabled = true;
+      this.textContent = 'Encrypting Vote...';
+      updateProgress(40);
+
+      // Enable step 3
+      setTimeout(() => {
+        const step3 = document.getElementById('step3');
+        step3.style.opacity = '1';
+        step3.style.pointerEvents = 'auto';
+        step3.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Show encryption
+        animateEncryption();
+      }, 500);
+    });
+
+    // Step 3: Encryption animation
+    function animateEncryption() {
+      const encryptedText = document.getElementById('encrypted-vote');
+      const chars = 'ABCDEF0123456789';
+      let text = '';
+
+      const interval = setInterval(() => {
+        text += chars[Math.floor(Math.random() * chars.length)];
+        encryptedText.textContent = text;
+
+        if (text.length >= 256) {
+          clearInterval(interval);
+          updateProgress(60);
+
+          // Enable step 4
+          setTimeout(() => {
+            const step4 = document.getElementById('step4');
+            step4.style.opacity = '1';
+            step4.style.pointerEvents = 'auto';
+            step4.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Show canton verification
+            animateCantonVerification();
+          }, 500);
+        }
+      }, 20);
+    }
+
+    // Step 4: Canton verification
+    function animateCantonVerification() {
+      const network = document.getElementById('canton-network');
+      network.innerHTML = '';
+
+      cantonNames.forEach((canton, i) => {
+        setTimeout(() => {
+          const node = document.createElement('div');
+          node.className = 'canton-node';
+          node.textContent = canton;
+          node.style.opacity = '0';
+          node.style.transform = 'scale(0)';
+          network.appendChild(node);
+
+          setTimeout(() => {
+            node.style.transition = 'all 0.5s ease';
+            node.style.opacity = '1';
+            node.style.transform = 'scale(1)';
+          }, 50);
+
+          if (i === cantonNames.length - 1) {
+            setTimeout(() => {
+              document.getElementById('verification-status').className = 'status-badge status-verified';
+              document.getElementById('verification-status').textContent = '✓ Verified by all cantons';
+              updateProgress(80);
+
+              // Enable step 5
+              setTimeout(() => {
+                const step5 = document.getElementById('step5');
+                step5.style.opacity = '1';
+                step5.style.pointerEvents = 'auto';
+                step5.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                // Show receipt
+                generateReceipt();
+              }, 1000);
+            }, 1000);
+          }
+        }, i * 400);
+      });
+    }
+
+    // Step 5: Generate receipt
+    function generateReceipt() {
+      const now = new Date();
+      document.getElementById('receipt-date').textContent = `Date: ${now.toLocaleDateString('de-CH')} ${now.toLocaleTimeString('de-CH')}`;
+      document.getElementById('receipt-voter-id').textContent = 'CHE-7890-****-5678';
+      document.getElementById('receipt-ballot-id').textContent = generateHash(8);
+      document.getElementById('receipt-hash').textContent = generateHash(32);
+
+      setTimeout(() => {
+        document.getElementById('final-checkmark').style.opacity = '1';
+        updateProgress(100);
+      }, 500);
+    }
+
+    document.getElementById('btn-download-receipt').addEventListener('click', function() {
+      alert('In a real system, this would download a PDF receipt with your vote proof!');
+    });
+
+    // Helper functions
+    function generateHash(length) {
+      const chars = 'abcdef0123456789';
+      let hash = '';
+      for (let i = 0; i < length; i++) {
+        hash += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return hash;
+    }
+
+    function updateProgress(percent) {
+      document.getElementById('overall-progress').style.width = percent + '%';
+    }
+  </script>
+</body>
+</html>

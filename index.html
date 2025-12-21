@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwissVote - Secure Digital Voting for Switzerland</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+      }
+      .float-animation {
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes gradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .gradient-animation {
+        background-size: 200% 200%;
+        animation: gradient 15s ease infinite;
+      }
+      #particles-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .content-layer {
+        position: relative;
+        z-index: 1;
+      }
+      @keyframes countUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      .count-up {
+        animation: countUp 0.6s ease-out forwards;
+      }
+      @keyframes slideInLeft {
+        from { transform: translateX(-50px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideInRight {
+        from { transform: translateX(50px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      .slide-in-left {
+        animation: slideInLeft 0.8s ease-out forwards;
+      }
+      .slide-in-right {
+        animation: slideInRight 0.8s ease-out forwards;
+      }
+      canvas[id$='-canvas'] {
+        cursor: crosshair;
+        transition: transform 0.3s ease;
+      }
+      canvas[id$='-canvas']:hover {
+        transform: scale(1.02);
+      }
+      @keyframes glowPulse {
+        0%, 100% { filter: drop-shadow(0 0 5px rgba(220, 38, 38, 0.3)); }
+        50% { filter: drop-shadow(0 0 20px rgba(220, 38, 38, 0.6)); }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="particles-canvas"></canvas>
+    <script>
+      // Particle background animation
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const particleCount = 50;
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.5;
+          this.vy = (Math.random() - 0.5) * 0.5;
+          this.radius = Math.random() * 2 + 1;
+          this.opacity = Math.random() * 0.5 + 0.2;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        }
+
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 38, 38, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles.forEach(particle => {
+          particle.update();
+          particle.draw();
+        });
+
+        // Draw connections
+        particles.forEach((p1, i) => {
+          particles.slice(i + 1).forEach(p2 => {
+            const dx = p1.x - p2.x;
+            const dy = p1.y - p2.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 150) {
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(220, 38, 38, ${0.1 * (1 - distance / 150)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          });
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+
+      window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+    </script>
+    <div class="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-50 content-layer">
+      <!-- Fixed Swiss flag stripe -->
+      <div class="fixed top-0 left-0 w-full h-2 bg-red-600 z-50"></div>
+
+      <!-- Header -->
+      <header class="bg-white shadow-sm border-b-4 border-red-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 bg-red-600 rounded-xl flex items-center justify-center shadow-lg">
+                <span class="text-4xl">🇨🇭</span>
+              </div>
+              <div>
+                <h1 class="text-4xl font-bold text-gray-900">SwissVote</h1>
+                <p class="text-sm text-gray-600">Secure, Transparent, Privacy-Preserving Digital Voting</p>
+              </div>
+            </div>
+            <a
+              href="https://github.com/your-username/swissvote"
+              target="_blank"
+              class="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition flex items-center space-x-2"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero Section -->
+      <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto text-center">
+          <div class="float-animation inline-block mb-8">
+            <div class="w-32 h-32 bg-gradient-to-br from-red-600 to-red-800 rounded-3xl shadow-2xl flex items-center justify-center">
+              <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z"/>
+              </svg>
+            </div>
+          </div>
+
+          <h2 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+            The Future of<br/>
+            <span class="text-red-600">Democratic Voting</span>
+          </h2>
+
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-12 leading-relaxed">
+            A revolutionary digital voting platform built on Swiss-controlled infrastructure,
+            combining <strong>zero-knowledge cryptography</strong>, <strong>Swiyu authentication</strong>,
+            and <strong>cantonal federation</strong> for secure, transparent, and privacy-preserving elections.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href="apostles.html"
+              class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 text-white font-bold rounded-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 text-lg"
+            >
+              🗳️ Try Apostles Demo
+            </a>
+            <a
+              href="realistic.html"
+              class="px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-700 text-white font-bold rounded-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 text-lg"
+            >
+              📋 Realistic Voting Demo
+            </a>
+            <a
+              href="viz.html"
+              class="px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-2xl transition-all transform hover:-translate-y-1 text-lg"
+            >
+              🎨 Explore 3D Visualization
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Grid -->
+      <section class="py-16 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+          <h3 class="text-3xl font-bold text-center text-gray-900 mb-12">
+            Why SwissVote?
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border-2 border-green-200 hover:shadow-xl transition">
+              <div class="w-16 h-16 bg-green-500 rounded-xl flex items-center justify-center mb-6">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <h4 class="text-2xl font-bold text-gray-900 mb-3">Verifiable</h4>
+              <p class="text-gray-600 leading-relaxed">
+                Every vote is cryptographically verified and recorded on a public bulletin board with Merkle proofs.
+                Voters receive receipts to confirm their vote was counted without revealing their choice.
+              </p>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border-2 border-blue-200 hover:shadow-xl transition">
+              <div class="w-16 h-16 bg-blue-500 rounded-xl flex items-center justify-center mb-6">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.478 3 10 3a9.958 9.958 0 00-4.512 1.074l-1.78-1.781zm4.261 4.26l1.514 1.515a2.003 2.003 0 012.45 2.45l1.514 1.514a4 4 0 00-5.478-5.478z" clipRule="evenodd" />
+                  <path d="M12.454 16.697L9.75 13.992a4 4 0 01-3.742-3.741L2.335 6.578A9.98 9.98 0 00.458 10c1.274 4.057 5.065 7 9.542 7 .847 0 1.669-.105 2.454-.303z" />
+                </svg>
+              </div>
+              <h4 class="text-2xl font-bold text-gray-900 mb-3">Private</h4>
+              <p class="text-gray-600 leading-relaxed">
+                Zero-knowledge proofs (zk-SNARKs) ensure complete ballot secrecy while allowing verification
+                of eligibility. Your vote choice remains cryptographically sealed.
+              </p>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="bg-gradient-to-br from-red-50 to-rose-50 rounded-2xl p-8 border-2 border-red-200 hover:shadow-xl transition">
+              <div class="w-16 h-16 bg-red-500 rounded-xl flex items-center justify-center mb-6">
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                </svg>
+              </div>
+              <h4 class="text-2xl font-bold text-gray-900 mb-3">Decentralized</h4>
+              <p class="text-gray-600 leading-relaxed">
+                Powered by a federation of canton nodes across all 26 Swiss cantons.
+                No single point of failure or trust. Resilient, democratic, and truly Swiss.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Demo Cards -->
+      <section class="py-16 px-4">
+        <div class="max-w-7xl mx-auto">
+          <h3 class="text-3xl font-bold text-center text-gray-900 mb-12">
+            Interactive Demonstrations
+          </h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Apostles Demo Card -->
+            <a href="apostles.html" class="group block">
+              <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-red-500 transition-all hover:shadow-2xl transform hover:-translate-y-2">
+                <div class="h-64 bg-gradient-to-br from-red-100 to-red-50 flex items-center justify-center gradient-animation">
+                  <div class="text-center">
+                    <div class="text-8xl mb-4">🗳️</div>
+                    <div class="text-2xl font-bold text-red-900">Apostles Demo</div>
+                  </div>
+                </div>
+                <div class="p-8">
+                  <h4 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-red-600 transition">
+                    Interactive Voting Simulation
+                  </h4>
+                  <p class="text-gray-600 leading-relaxed mb-4">
+                    Watch 7 apostles cast votes on important topics. See the voting process unfold in real-time
+                    with authentication, encryption, verification, and tallying.
+                  </p>
+                  <div class="flex items-center text-red-600 font-semibold">
+                    <span>Launch Demo</span>
+                    <svg class="w-5 h-5 ml-2 group-hover:translate-x-2 transition" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <!-- Realistic Demo Card -->
+            <a href="realistic.html" class="group block">
+              <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-green-500 transition-all hover:shadow-2xl transform hover:-translate-y-2">
+                <div class="h-64 bg-gradient-to-br from-green-100 to-emerald-50 flex items-center justify-center gradient-animation">
+                  <div class="text-center">
+                    <div class="text-8xl mb-4">📋</div>
+                    <div class="text-2xl font-bold text-green-900">Realistic Demo</div>
+                  </div>
+                </div>
+                <div class="p-8">
+                  <h4 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-green-600 transition">
+                    Complete Voting Journey
+                  </h4>
+                  <p class="text-gray-600 leading-relaxed mb-4">
+                    Experience the full voting process step-by-step: authenticate with Swiyu, cast your ballot,
+                    watch encryption, canton verification, and receive your cryptographic receipt.
+                  </p>
+                  <div class="flex items-center text-green-600 font-semibold">
+                    <span>Start Voting</span>
+                    <svg class="w-5 h-5 ml-2 group-hover:translate-x-2 transition" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            <!-- 3D Visualization Card -->
+            <a href="viz.html" class="group block">
+              <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-transparent hover:border-purple-500 transition-all hover:shadow-2xl transform hover:-translate-y-2">
+                <div class="h-64 bg-gradient-to-br from-purple-100 via-blue-100 to-indigo-100 flex items-center justify-center gradient-animation">
+                  <div class="text-center">
+                    <div class="text-8xl mb-4">🎨</div>
+                    <div class="text-2xl font-bold text-purple-900">3D Visualization</div>
+                  </div>
+                </div>
+                <div class="p-8">
+                  <h4 class="text-2xl font-bold text-gray-900 mb-4 group-hover:text-purple-600 transition">
+                    Explore the Technical Architecture
+                  </h4>
+                  <p class="text-gray-600 leading-relaxed mb-4">
+                    Immersive 3D experience showing canton nodes, encrypted ballots, zero-knowledge verification,
+                    and the Merkle tree bulletin board in action.
+                  </p>
+                  <div class="flex items-center text-purple-600 font-semibold">
+                    <span>Launch Visualization</span>
+                    <svg class="w-5 h-5 ml-2 group-hover:translate-x-2 transition" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Statistics Section -->
+      <section class="py-16 px-4 bg-gradient-to-r from-red-600 to-red-700 text-white">
+        <div class="max-w-7xl mx-auto">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+            <div class="count-up">
+              <div class="text-5xl font-bold mb-2" id="stat-cantons">0</div>
+              <div class="text-lg opacity-90">Swiss Cantons</div>
+            </div>
+            <div class="count-up" style="animation-delay: 0.1s">
+              <div class="text-5xl font-bold mb-2" id="stat-voters">0</div>
+              <div class="text-lg opacity-90">Simulated Voters</div>
+            </div>
+            <div class="count-up" style="animation-delay: 0.2s">
+              <div class="text-5xl font-bold mb-2" id="stat-encryption">0</div>
+              <div class="text-lg opacity-90">Bit Encryption</div>
+            </div>
+            <div class="count-up" style="animation-delay: 0.3s">
+              <div class="text-5xl font-bold mb-2">100%</div>
+              <div class="text-lg opacity-90">Privacy Preserved</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <script>
+        // Animated counters
+        function animateCounter(id, target, suffix = '') {
+          const element = document.getElementById(id);
+          let current = 0;
+          const increment = target / 60;
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              element.textContent = target + suffix;
+              clearInterval(timer);
+            } else {
+              element.textContent = Math.floor(current) + suffix;
+            }
+          }, 30);
+        }
+
+        // Trigger counters when section is visible
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              animateCounter('stat-cantons', 26);
+              animateCounter('stat-voters', 7);
+              animateCounter('stat-encryption', 2048);
+              observer.disconnect();
+            }
+          });
+        });
+
+        observer.observe(document.querySelector('.py-16.px-4.bg-gradient-to-r'));
+      </script>
+
+      <!-- How It Works Section -->
+      <section class="py-16 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+          <h3 class="text-3xl font-bold text-center text-gray-900 mb-12">
+            How It Works
+          </h3>
+
+          <div class="space-y-16">
+            <!-- Step 1 - Authentication -->
+            <div class="flex flex-col md:flex-row items-center gap-8 slide-in-left">
+              <div class="md:w-1/3">
+                <canvas id="step1-canvas" width="400" height="400" class="w-full max-w-sm mx-auto"></canvas>
+              </div>
+              <div class="md:w-2/3">
+                <div class="text-red-600 font-bold text-sm mb-2">STEP 1</div>
+                <h4 class="text-2xl font-bold text-gray-900 mb-3">Authenticate with Swiyu</h4>
+                <p class="text-gray-600 leading-relaxed">
+                  Voters authenticate using Switzerland's state-operated electronic identity system (Swiyu).
+                  Your identity is verified, but your vote choice remains completely private through cryptographic separation.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 2 - Encryption -->
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 slide-in-right">
+              <div class="md:w-1/3">
+                <canvas id="step2-canvas" width="400" height="400" class="w-full max-w-sm mx-auto"></canvas>
+              </div>
+              <div class="md:w-2/3">
+                <div class="text-red-600 font-bold text-sm mb-2">STEP 2</div>
+                <h4 class="text-2xl font-bold text-gray-900 mb-3">Encrypt Your Vote</h4>
+                <p class="text-gray-600 leading-relaxed">
+                  Your vote is encrypted using ElGamal encryption before leaving your device.
+                  Nobody—not even the system administrators—can see how you voted, only that you cast a valid ballot.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 3 - Distribution -->
+            <div class="flex flex-col md:flex-row items-center gap-8 slide-in-left">
+              <div class="md:w-1/3">
+                <canvas id="step3-canvas" width="400" height="400" class="w-full max-w-sm mx-auto"></canvas>
+              </div>
+              <div class="md:w-2/3">
+                <div class="text-red-600 font-bold text-sm mb-2">STEP 3</div>
+                <h4 class="text-2xl font-bold text-gray-900 mb-3">Distributed Verification</h4>
+                <p class="text-gray-600 leading-relaxed">
+                  Your encrypted ballot is distributed across canton nodes throughout Switzerland.
+                  Each node verifies the ballot's validity using zero-knowledge proofs without ever seeing your choice.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 4 - Merkle Tree -->
+            <div class="flex flex-col md:flex-row-reverse items-center gap-8 slide-in-right">
+              <div class="md:w-1/3">
+                <canvas id="step4-canvas" width="400" height="400" class="w-full max-w-sm mx-auto"></canvas>
+              </div>
+              <div class="md:w-2/3">
+                <div class="text-red-600 font-bold text-sm mb-2">STEP 4</div>
+                <h4 class="text-2xl font-bold text-gray-900 mb-3">Public Bulletin Board</h4>
+                <p class="text-gray-600 leading-relaxed">
+                  Verified ballots are recorded on a public bulletin board using Merkle trees.
+                  Anyone can audit the results and verify that all votes were counted correctly.
+                </p>
+              </div>
+            </div>
+
+            <!-- Step 5 - Receipt -->
+            <div class="flex flex-col md:flex-row items-center gap-8 slide-in-left">
+              <div class="md:w-1/3">
+                <canvas id="step5-canvas" width="400" height="400" class="w-full max-w-sm mx-auto"></canvas>
+              </div>
+              <div class="md:w-2/3">
+                <div class="text-red-600 font-bold text-sm mb-2">STEP 5</div>
+                <h4 class="text-2xl font-bold text-gray-900 mb-3">Receive Your Receipt</h4>
+                <p class="text-gray-600 leading-relaxed">
+                  You receive a cryptographic receipt that proves your vote was counted,
+                  without revealing how you voted. You can verify your vote was included in the final tally.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <script type="module">
+        import { initAllAnimations } from './animations.js';
+        initAllAnimations();
+      </script>
+
+      <!-- Technology Stack -->
+      <section class="py-16 px-4 bg-gray-50">
+        <div class="max-w-7xl mx-auto">
+          <h3 class="text-3xl font-bold text-center text-gray-900 mb-12">
+            Built on Swiss Infrastructure
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl p-6 shadow-md">
+              <div class="text-4xl mb-4">🔐</div>
+              <h4 class="text-xl font-bold text-gray-900 mb-2">Swiyu e-ID</h4>
+              <p class="text-gray-600 text-sm">
+                State-operated electronic identity for secure voter authentication
+              </p>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md">
+              <div class="text-4xl mb-4">🏛️</div>
+              <h4 class="text-xl font-bold text-gray-900 mb-2">Canton Federation</h4>
+              <p class="text-gray-600 text-sm">
+                Decentralized validation across all 26 Swiss cantons
+              </p>
+            </div>
+
+            <div class="bg-white rounded-xl p-6 shadow-md">
+              <div class="text-4xl mb-4">🔬</div>
+              <h4 class="text-xl font-bold text-gray-900 mb-2">zk-SNARKs</h4>
+              <p class="text-gray-600 text-sm">
+                Zero-knowledge proofs for privacy-preserving verification
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="bg-white border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center">
+            <p class="text-gray-600 mb-2">
+              SwissVote - A Proof of Concept for Secure Digital Voting in Switzerland
+            </p>
+            <p class="text-sm text-gray-500 mb-4">
+              Built with Bun, React, Three.js, and Tailwind CSS
+            </p>
+            <div class="flex justify-center space-x-6 text-sm text-gray-500">
+              <a href="https://github.com/your-username/swissvote" class="hover:text-red-600 transition">GitHub</a>
+              <span>•</span>
+              <a href="#" class="hover:text-red-600 transition">Whitepaper</a>
+              <span>•</span>
+              <a href="#" class="hover:text-red-600 transition">Documentation</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
