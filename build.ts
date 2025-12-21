@@ -48,6 +48,14 @@ console.log("📄 Copying and updating HTML files...");
 const indexHtml = await Bun.file("./index.html").text();
 await Bun.write("./dist/index.html", indexHtml);
 
+// Copy animations.js (used by index.html)
+const animationsJs = await Bun.file("./animations.js").text();
+await Bun.write("./dist/animations.js", animationsJs);
+
+// Copy realistic.html - no modifications needed
+const realisticHtml = await Bun.file("./realistic.html").text();
+await Bun.write("./dist/realistic.html", realisticHtml);
+
 // Copy apostles.html with updated script path
 const apostlesHtml = await Bun.file("./apostles.html").text();
 const updatedApostlesHtml = apostlesHtml.replace(
@@ -71,6 +79,8 @@ console.log("\n✅ Build complete!");
 console.log("📁 Output: ./dist/");
 console.log("\nFiles:");
 console.log("  - index.html (Landing Page)");
+console.log("  - animations.js (Landing Page Animations)");
+console.log("  - realistic.html (Realistic Voting Demo)");
 console.log("  - apostles.html (Interactive Voting Demo)");
 console.log("  - viz.html (3D Visualization)");
 console.log("  - apostles.js");
