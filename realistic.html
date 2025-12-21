@@ -514,6 +514,7 @@
           <!-- Canton nodes will be added here -->
         </div>
         <div style="margin-top: 30px;">
+          <div class="checkmark" id="verification-checkmark" style="opacity: 0;"></div>
           <div class="status-badge status-pending" id="verification-status">
             ⏳ Verification in progress...
           </div>
@@ -667,6 +668,7 @@
 
           if (i === cantonNames.length - 1) {
             setTimeout(() => {
+              document.getElementById('verification-checkmark').style.opacity = '1';
               document.getElementById('verification-status').className = 'status-badge status-verified';
               document.getElementById('verification-status').textContent = '✓ Verified by all cantons';
               updateProgress(80);
