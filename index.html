@@ -183,7 +183,39 @@
       <section class="py-20 px-4">
         <div class="max-w-7xl mx-auto text-center">
           <div class="float-animation inline-block mb-8">
-            <span class="text-9xl">🇨🇭</span>
+            <div class="relative w-32 h-32">
+              <!-- Outer ring with gradient -->
+              <div class="absolute inset-0 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-red-800 opacity-20 blur-xl"></div>
+
+              <!-- Main container -->
+              <div class="relative w-full h-full rounded-3xl bg-gradient-to-br from-red-600 to-red-800 shadow-2xl flex items-center justify-center overflow-hidden">
+                <!-- Background pattern -->
+                <div class="absolute inset-0 opacity-10">
+                  <div class="absolute top-0 left-0 w-full h-full" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 11px);"></div>
+                </div>
+
+                <!-- Swiss cross + ballot icon -->
+                <div class="relative z-10">
+                  <!-- Ballot paper background -->
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-16 h-20 bg-white/20 rounded-lg transform -rotate-6"></div>
+                  </div>
+
+                  <!-- Swiss cross -->
+                  <div class="relative">
+                    <div class="absolute bg-white" style="width: 8px; height: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+                    <div class="absolute bg-white" style="width: 48px; height: 8px; top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+                  </div>
+
+                  <!-- Checkmark accent -->
+                  <div class="absolute -bottom-1 -right-1 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <h2 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
