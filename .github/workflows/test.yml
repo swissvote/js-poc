@@ -2,6 +2,11 @@ name: Test
 
 on: [push, pull_request]
 
+env:
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
+  CARGO_INCREMENTAL: "0" # sccache cannot cache incremental builds
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,7 +16,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
+      # Two caches: rust-cache restores ~/.cargo and target/ for an exact Cargo.lock match;
+      # sccache keeps every compiled crate in the Actions cache, so a lockfile bump or a
+      # cold target/ still reuses whatever did not change.
       - uses: Swatinem/rust-cache@v2
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack
@@ -31,3 +40,6 @@ jobs:
       - run: bun fmt --check
       - run: bun check
       - run: bun run build
+      - name: sccache stats
+        if: always()
+        run: sccache --show-stats
