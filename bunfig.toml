@@ -1,0 +1,3 @@
+[fmt]
+# Same style as before the switch from Biome: 120 columns, double quotes, semicolons.
+printWidth = 120

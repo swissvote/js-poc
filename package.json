@@ -1,29 +1,21 @@
 {
-  "name": "@nexys-systems/boilerplate_vite",
+  "name": "swissvote",
   "private": true,
   "type": "module",
-  "version": "0.0.13",
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/web",
+    "apps/server",
+    "packages/*"
+  ],
   "scripts": {
-    "start": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "test": "vitest",
-    "coverage": "vitest run --coverage"
+    "dev": "bun run --filter '@swissvote/web' --filter '@swissvote/server' dev",
+    "dev:web": "bun run --filter @swissvote/web dev",
+    "dev:server": "bun run --filter @swissvote/server dev",
+    "build": "bun run --filter '*' build",
+    "test": "bun test packages apps/server"
   },
   "devDependencies": {
-    "@types/react": "^18.2.23",
-    "@types/react-dom": "^18.2.8",
-    "@vitejs/plugin-react": "^4.2.1",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.16.0",
-    "typescript": "^5.2.2",
-    "vite": "^5.0.6",
-    "vitest": "^1.0.2"
-  },
-  "dependencies": {
-    "chart.js": "^4.4.1",
-    "react-chartjs-2": "^5.2.0",
-    "ws": "^8.16.0"
+    "@types/bun": "latest"
   }
 }
