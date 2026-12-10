@@ -1,37 +1,20 @@
-import { ProxyOptions } from "vite";
-import { defineConfig } from "vitest/config";
+import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-// add proxy, optional
-const proxy: { [l: string]: ProxyOptions } = {
-  "^/api/.*": {
-    target: "http://localhost:3002",
-    changeOrigin: true,
-    secure: false,
-    rewrite: (path: string) => path.replace(/^\/api/, ""),
+export default defineConfig({
+  // Deploy path prefix, e.g. BASE_PATH=/swissvote/demo/ for GitHub Pages
+  base: process.env.BASE_PATH ?? "/",
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
-};
-
-// this the default/base configuration
-const baseConfig = {
-  plugins: [react()],
-  test: {
-    // ...
+  server: {
+    proxy: {
+      // the tally server from apps/server (`bun run dev` at the repo root starts both)
+      "/api": "http://localhost:8080",
+    },
   },
-  server: { proxy },
-};
-
-// https://vitejs.dev/config/
-// conditional config: https://vitejs.dev/config/#conditional-config
-export default defineConfig(({ command, mode, ssrBuild }) => {
-  // if  `mode===ghpages`: we add the path prefix to match the path prefix of gh pages
-  if (mode === "ghpages") {
-    return { ...baseConfig, base: "/js-poc/" };
-  }
-
-  if (mode === "deploy") {
-    return { ...baseConfig, base: "/demo/" };
-  }
-
-  return baseConfig;
+  build: { chunkSizeWarningLimit: 600 },
 });

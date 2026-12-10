@@ -1,6 +1,6 @@
+# GitHub Pages: the web app at /<repo>/. The live election needs a tally server, so it's off here.
 name: Deploy
 
-#on: [push]
 on:
   push:
     tags:
@@ -10,18 +10,24 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v1
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 20
-      - run: yarn
-      - run: yarn test
-      - name: Build page
-        run: VITE_GIT_SHA=$GITHUB_SHA VITE_VERSION=${GITHUB_REF##*/} yarn build --mode ghpages
-      - name: add 404
-        run: cp dist/index.html dist/404.html
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - name: Build web app
+        working-directory: apps/web
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_ENABLE_LIVE: "false"
+          VITE_GIT_SHA: ${{ github.sha }}
+          VITE_VERSION: ${{ github.ref_name }}
+        run: bun run build
+      - name: SPA fallback
+        run: cp apps/web/dist/index.html apps/web/dist/404.html
       - name: Deploy to gh-pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
-          publish_dir: ./dist
+          publish_dir: ./apps/web/dist
