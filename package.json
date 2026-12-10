@@ -14,10 +14,8 @@
     "dev:server": "bun run --filter @swissvote/server dev",
     "build": "bun run --filter '*' build",
     "test": "bun test packages apps/server",
-    "typecheck": "bun run --filter '*' typecheck",
     "fmt": "biome check --write --linter-enabled=false .",
-    "lint": "biome lint .",
-    "check": "biome check . && bun run typecheck"
+    "check": "biome check . && bun run --filter '*' check"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
