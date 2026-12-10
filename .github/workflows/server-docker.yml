@@ -24,5 +24,3 @@ jobs:
           --tag $IMAGE:latest --tag $IMAGE:$GITHUB_REF_NAME .
       - name: Push
         run: docker push --all-tags $IMAGE
-      - name: CD
-        run: curl -fsS "${{ secrets.CD_URL }}"
