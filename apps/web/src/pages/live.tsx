@@ -20,9 +20,8 @@ import { apiUrl } from "@/config";
 import { api } from "@/lib/api";
 import { type Ballot as BallotT, type Election, makeElection, type TallyResult } from "@/lib/election";
 import { cn } from "@/lib/utils";
-import { Panel } from "./panel";
+import { Panel, SectionLabel } from "./panel";
 import { Results } from "./results-lazy";
-import { SectionLabel } from "./simulation";
 
 type Conn = "connecting" | "live" | "offline";
 
@@ -118,9 +117,9 @@ export default function LivePage() {
   const host = new URL(apiUrl).host;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 pt-16 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-10 px-4 pt-16 sm:px-6">
       <div className="max-w-2xl pb-6">
-        <h1 className="font-serif text-5xl tracking-tight">Live election</h1>
+        <h1 className="text-[clamp(3rem,8vw,6rem)] leading-[0.9] font-bold tracking-[-0.045em]">Live election</h1>
         <p className="mt-4 text-pretty text-muted-foreground">
           The same sealed ballot, sent to a real tally server over REST. While the polls are open the server only stores
           ciphertexts: nothing is decrypted until the trustee closes the election, and then everything is counted at
@@ -145,7 +144,7 @@ export default function LivePage() {
       />
 
       {conn === "offline" && !info ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed py-16 text-center">
+        <div className="flex flex-col items-start gap-4 border-y-2 border-foreground py-12">
           <WifiOff className="size-5 text-muted-foreground" />
           <div>
             <p className="font-medium">The tally server is unreachable</p>
@@ -158,12 +157,12 @@ export default function LivePage() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="grid grid-cols-12 gap-x-6 gap-y-14 pt-4">
+          <div className="col-span-12 lg:sticky lg:top-20 lg:col-span-5 lg:self-start">
             <Ballot election={open ? election : null} onCast={onCast} />
           </div>
 
-          <div className="space-y-6">
+          <div className="col-span-12 space-y-14 lg:col-span-7">
             <Panel
               title="Public ledger"
               description={
@@ -223,7 +222,7 @@ function CloseControl({ disabled, onClosed }: { disabled: boolean; onClosed: () 
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3 rounded-lg border border-dashed px-4 py-5 text-sm text-muted-foreground">
+      <div className="flex items-start gap-3 border-l-2 border-brand py-2 pl-4 text-sm text-muted-foreground">
         <LockKeyhole className="mt-0.5 size-4 shrink-0" />
         <p>
           Results don't exist yet. The server has never decrypted a ballot: it holds only ciphertexts. Closing the polls
