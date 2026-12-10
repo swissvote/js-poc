@@ -1,13 +1,13 @@
-import { type Election, importPrivateKey, makeElection, type TallyResult, tally } from "@swissvote/protocol";
+import { type Election, makeElection, type TallyResult, tally } from "@swissvote/protocol";
 
 export * from "@swissvote/protocol";
 
 // ---- Local demo trustee -------------------------------------------------------------
-// In the in-browser simulation the "server" key pair is a static file. Never do this for real.
+// In the in-browser simulation the election key pair is a static file. Never do this for real.
 
 interface KeyFile {
-  publicKeyString: string;
-  privateKeyString: string;
+  publicKey: string;
+  secretKey: string;
 }
 
 let keyFile: Promise<KeyFile> | null = null;
@@ -18,11 +18,11 @@ const loadKeyFile = () =>
   }));
 
 export async function loadLocalElection(): Promise<Election> {
-  const { publicKeyString } = await loadKeyFile();
-  return makeElection("Federal popular vote · simulation", publicKeyString);
+  const { publicKey } = await loadKeyFile();
+  return makeElection("Federal popular vote · simulation", publicKey);
 }
 
-export async function localTally(ciphertexts: ArrayBuffer[]): Promise<TallyResult> {
-  const { privateKeyString } = await loadKeyFile();
-  return tally(await importPrivateKey(privateKeyString), ciphertexts);
+export async function localTally(ciphertexts: string[]): Promise<TallyResult> {
+  const { secretKey } = await loadKeyFile();
+  return tally(secretKey, ciphertexts);
 }

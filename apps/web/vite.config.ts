@@ -14,6 +14,7 @@ export default defineConfig({
     proxy: {
       // the tally server from apps/server (`bun run dev` at the repo root starts both)
       "/api": "http://localhost:8080",
+      "/rpc": "http://localhost:8080",
     },
   },
   build: { chunkSizeWarningLimit: 600 },

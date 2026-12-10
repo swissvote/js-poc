@@ -1,0 +1,29 @@
+[package]
+name = "swissvote-server"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+futures = "0.3.34"
+http = "1.6.0"
+orpc = "1.1.0"
+orpc-axum = "1.1.0"
+orpc-specta = "1.1.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+specta = { version = "=2.0.0-rc.22", features = ["derive"] }
+swissvote-protocol = { version = "0.1.0", path = "../../crates/protocol" }
+tokio = { version = "1.54.1", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["cors", "trace", "compression-gzip"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+utoipa = "6.0.0"
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = "0.5.3"

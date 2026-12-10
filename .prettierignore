@@ -1,2 +1,4 @@
 apps/web/public/keypair.json
 bun.lock
+apps/web/src/bindings.ts
+packages/protocol/pkg

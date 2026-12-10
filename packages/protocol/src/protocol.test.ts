@@ -1,73 +1,63 @@
-import { beforeAll, describe, expect, test } from "bun:test";
-import { makeElection, sealBallot, tally } from "./ballot";
-import * as C from "./crypto";
+import { beforeAll, expect, test } from "bun:test";
+import {
+  ALGORITHM,
+  friendlyId,
+  generateKeyPair,
+  makeElection,
+  OPTIONS,
+  ready,
+  receipt,
+  sealBallot,
+  tally,
+  truncateMiddle,
+  voterHash,
+} from "./index";
 
-let keys: CryptoKeyPair;
+// The browser fetches the module; under bun we hand over the bytes.
 beforeAll(async () => {
-  keys = await C.generateKeyPair();
+  await ready(await Bun.file(new URL("../pkg/swissvote_protocol_bg.wasm", import.meta.url)).arrayBuffer());
 });
 
-describe("crypto", () => {
-  test("encrypt → decrypt round-trips", async () => {
-    const ct = await C.encrypt(keys.publicKey, "B");
-    expect(await C.decrypt(keys.privateKey, ct)).toBe("B");
-  });
+test("seal in WebAssembly, tally in WebAssembly", async () => {
+  const { publicKey, secretKey } = await generateKeyPair();
+  const election = await makeElection("Test", publicKey);
+  expect(election.fingerprint).toMatch(/^([0-9A-F]{4} ){7}[0-9A-F]{4}$/);
 
-  test("RSA-OAEP is randomized: same plaintext, different ciphertexts", async () => {
-    const [a, b] = await Promise.all([C.encrypt(keys.publicKey, "A"), C.encrypt(keys.publicKey, "A")]);
-    expect(C.bytesToBase64(a)).not.toBe(C.bytesToBase64(b));
-  });
-
-  test("public key survives export / PEM import", async () => {
-    const b64 = await C.exportPublicKey(keys.publicKey);
-    const pem = `-----BEGIN PUBLIC KEY-----\n${b64.match(/.{1,64}/g)!.join("\n")}\n-----END PUBLIC KEY-----`;
-    const imported = await C.importPublicKey(pem);
-    expect(await C.decrypt(keys.privateKey, await C.encrypt(imported, "C"))).toBe("C");
-  });
-
-  test("base64 helpers are inverse", () => {
-    const bytes = new Uint8Array([0, 1, 127, 128, 255]);
-    expect(new Uint8Array(C.base64ToBytes(C.bytesToBase64(bytes)))).toEqual(bytes);
-  });
-
-  test("sha256 matches known vector", async () => {
-    expect(await C.sha256("abc")).toBe("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-  });
-
-  test("truncateMiddle / friendlyId", () => {
-    expect(C.truncateMiddle("abcdefghijklmnop", 3)).toBe("abc…nop");
-    expect(C.truncateMiddle("short", 3)).toBe("short");
-    expect(C.friendlyId(8)).toMatch(/^([bcdfghjklmnprstvz][aeiou]){4}$/);
-  });
+  const votes = ["A", "B", "A", "C", "A"];
+  const ballots = await Promise.all(votes.map((v, i) => sealBallot(election, `voter-${i}`, v)));
+  const result = await tally(
+    secretKey,
+    ballots.map((b) => b.ciphertext),
+  );
+  expect(result).toMatchObject({ tally: { A: 3, B: 1, C: 1 }, n: 5, invalid: 0 });
 });
 
-describe("ballot", () => {
-  test("seal ballots and tally them", async () => {
-    const election = await makeElection("t", await C.exportPublicKey(keys.publicKey));
-    expect(election.fingerprint).toMatch(/^([0-9A-F]{4} ){7}[0-9A-F]{4}$/);
-
-    const ballots = await Promise.all(["A", "B", "A", "C", "A"].map((v, i) => sealBallot(election, `voter-${i}`, v)));
-    expect(new Set(ballots.map((b) => b.voterHash)).size).toBe(5);
-
-    const r = await tally(
-      keys.privateKey,
-      ballots.map((b) => b.ciphertext),
-    );
-    expect(r.n).toBe(5);
-    expect(r.tally).toEqual({ A: 3, B: 1, C: 1 });
-    expect(r.invalid).toBe(0);
-  });
-
-  test("garbage and unknown choices are counted as invalid", async () => {
-    const r = await tally(keys.privateKey, [await C.encrypt(keys.publicKey, "Z"), new Uint8Array(256).buffer]);
-    expect(r).toMatchObject({ n: 2, invalid: 2, tally: { A: 0, B: 0, C: 0 } });
-  });
+test("ballots are randomised and a foreign key's ballot is invalid", async () => {
+  const mine = await generateKeyPair();
+  const other = await makeElection("Other", (await generateKeyPair()).publicKey);
+  const election = await makeElection("Test", mine.publicKey);
+  const [a, b] = await Promise.all([sealBallot(election, "x", "A"), sealBallot(election, "x", "A")]);
+  expect(a.ciphertext).not.toBe(b.ciphertext);
+  expect(a.voterHash).toBe(b.voterHash);
+  const foreign = await sealBallot(other, "y", "B");
+  const result = await tally(mine.secretKey, [a.ciphertext, foreign.ciphertext, "garbage"]);
+  expect(result).toMatchObject({ n: 3, invalid: 2, tally: { A: 1, B: 0, C: 0 } });
 });
 
-describe("hmac", () => {
-  test("is deterministic per key and differs across keys", async () => {
-    const [k1, k2] = await Promise.all([C.generateHmacKey(), C.generateHmacKey()]);
-    expect(await C.hmacSha256(k1, "x")).toBe(await C.hmacSha256(k1, "x"));
-    expect(await C.hmacSha256(k1, "x")).not.toBe(await C.hmacSha256(k2, "x"));
-  });
+test("unknown options are refused at sealing time", async () => {
+  const election = await makeElection("Test", (await generateKeyPair()).publicKey);
+  expect(sealBallot(election, "x", "D")).rejects.toThrow("unknown option");
+});
+
+test("digests match the Rust implementation", async () => {
+  const abc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+  expect(await voterHash(" abc ")).toBe(abc);
+  expect(await receipt("YWJj")).toBe(abc);
+});
+
+test("helpers", () => {
+  expect(OPTIONS.map((o) => o.id)).toEqual(["A", "B", "C"]);
+  expect(ALGORITHM).toContain("ristretto255");
+  expect(truncateMiddle("abcdefghijklmnop", 3)).toBe("abc…nop");
+  expect(friendlyId(8)).toMatch(/^([bcdfghjklmnprstvz][aeiou]){4}$/);
 });

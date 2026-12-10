@@ -5,15 +5,15 @@
   "packageManager": "bun@1.4.5",
   "workspaces": [
     "apps/web",
-    "apps/server",
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter '@swissvote/web' --filter '@swissvote/server' dev",
+    "dev": "bun run wasm && bun run --parallel dev:server dev:web",
     "dev:web": "bun run --filter @swissvote/web dev",
-    "dev:server": "bun run --filter @swissvote/server dev",
-    "build": "bun run --filter '*' build",
-    "test": "bun test packages apps/server"
+    "dev:server": "cargo run -p swissvote-server",
+    "wasm": "bun run --filter @swissvote/protocol build",
+    "build": "bun run wasm && bun run --filter @swissvote/web build",
+    "test": "cargo test --workspace && bun test packages"
   },
   "devDependencies": {
     "@types/bun": "latest"

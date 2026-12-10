@@ -1,17 +1,14 @@
 {
   "name": "@swissvote/protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "description": "Ballot protocol for the browser: the Rust crate crates/protocol compiled to WebAssembly, with a typed wrapper",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./contract": "./src/contract.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
+    "build": "wasm-pack build ../../crates/protocol --target web --release --out-dir ../../packages/protocol/pkg --out-name swissvote_protocol --no-pack -- --features wasm",
     "test": "bun test"
-  },
-  "dependencies": {
-    "@orpc/contract": "^1.17.3",
-    "zod": "^4.6.7"
   }
 }

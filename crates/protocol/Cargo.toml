@@ -1,0 +1,37 @@
+[package]
+name = "swissvote-protocol"
+version = "0.1.0"
+description = "SwissVote ballot protocol: exponential ElGamal over ristretto255, shared by the server and the browser (WebAssembly)"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Browser build: wasm-bindgen exports, randomness from crypto.getRandomValues
+wasm = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen", "getrandom/wasm_js"]
+
+[dependencies]
+base64 = "0.23.1"
+curve25519-dalek = { version = "5.1.0", features = ["zeroize"] }
+getrandom = "0.4.4"
+hmac = "0.13.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde-wasm-bindgen = { version = "0.6.5", optional = true }
+sha2 = "0.11.3"
+wasm-bindgen = { version = "0.2.130", optional = true }
+zeroize = "1.9.2"
+
+# rustc emits these post-MVP features by default; wasm-pack's bundled wasm-opt needs them enabled explicitly
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = [
+  "-O3",
+  "--enable-bulk-memory",
+  "--enable-nontrapping-float-to-int",
+  "--enable-sign-ext",
+  "--enable-mutable-globals",
+  "--enable-reference-types",
+  "--enable-multivalue",
+]
