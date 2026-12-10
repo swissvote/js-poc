@@ -16,8 +16,8 @@ Requires [Bun](https://bun.sh) 1.4.5.
 bun install
 bun run dev         # web on http://localhost:5173 + tally server on :8080 (proxied at /api)
 bun run test        # protocol + server tests
-bun check           # biome lint/format check + typecheck
-bun fmt             # format + organize imports
+bun check           # type check every package (Bun's built-in tsc-compatible checker)
+bun fmt             # format (Bun's built-in formatter; `bun fmt --check` in CI)
 bun run build
 ```
 

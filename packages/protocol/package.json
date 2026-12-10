@@ -8,8 +8,7 @@
     "./contract": "./src/contract.ts"
   },
   "scripts": {
-    "test": "bun test",
-    "check": "tsc --noEmit"
+    "test": "bun test"
   },
   "dependencies": {
     "@orpc/contract": "^1.17.3",

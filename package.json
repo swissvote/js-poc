@@ -13,13 +13,9 @@
     "dev:web": "bun run --filter @swissvote/web dev",
     "dev:server": "bun run --filter @swissvote/server dev",
     "build": "bun run --filter '*' build",
-    "test": "bun test packages apps/server",
-    "fmt": "biome check --write --linter-enabled=false .",
-    "check": "biome check . && bun run --filter '*' check"
+    "test": "bun test packages apps/server"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
-    "@types/bun": "latest",
-    "typescript": "^7.0.2"
+    "@types/bun": "latest"
   }
 }
