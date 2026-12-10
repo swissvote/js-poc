@@ -16,6 +16,11 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
+  CARGO_INCREMENTAL: "0" # sccache cannot cache incremental builds
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,7 +29,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+      # Two caches: rust-cache restores ~/.cargo and target/ for an exact Cargo.lock match;
+      # sccache keeps every compiled crate in the Actions cache, so a lockfile bump or a
+      # cold target/ still reuses whatever did not change.
       - uses: Swatinem/rust-cache@v2
+      - uses: mozilla-actions/sccache-action@v0.0.11
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack
@@ -43,6 +52,8 @@ jobs:
           VITE_GIT_SHA: ${{ github.sha }}
           VITE_VERSION: ${{ github.ref_name }}
         run: bun run build
+      - name: sccache stats
+        run: sccache --show-stats
       - name: SPA fallback
         run: cp apps/web/dist/index.html apps/web/dist/404.html
       - uses: actions/upload-pages-artifact@v3

@@ -40,6 +40,10 @@ bun run build
 `apps/web/src/bindings.ts` is generated from the Rust router by `cargo test -p swissvote-server`: commit it, never
 edit it. CI fails when it is stale.
 
+Build caching: CI wraps rustc in [sccache](https://github.com/mozilla/sccache) (GitHub Actions cache) on top of
+`Swatinem/rust-cache`; the server image compiles dependencies in a separate cargo-chef layer kept in the Actions
+cache. Locally, `cargo install sccache` and `export RUSTC_WRAPPER=sccache` shares compiled crates across checkouts.
+
 Add shadcn components from `apps/web`: `bunx shadcn@latest add <name>`.
 
 ## Tally server API
