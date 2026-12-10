@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-7", className)}>
-      <rect width="32" height="32" rx="8" className="fill-brand" />
-      <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="white" />
+      <rect width="32" height="32" className="fill-brand" />
+      <path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="white" />
     </svg>
   );
 }

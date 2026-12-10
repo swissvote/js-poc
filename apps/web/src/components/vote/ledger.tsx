@@ -1,5 +1,4 @@
 import { truncateMiddle } from "@swissvote/protocol";
-import { Inbox } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
@@ -30,12 +29,10 @@ export function Ledger({
 
   if (rows.length === 0) {
     return (
-      <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-lg border border-dashed text-center">
-        <div className="flex size-10 items-center justify-center rounded-full border bg-background">
-          <Inbox className="size-4 text-muted-foreground" />
-        </div>
+      <div className="flex h-72 flex-col items-start justify-end gap-3 border-y border-foreground pb-6">
+        <span className="text-8xl leading-none font-bold tracking-tighter text-foreground/10">0</span>
         <div>
-          <p className="text-sm font-medium">The ledger is empty</p>
+          <p className="font-bold">The ledger is empty</p>
           <p className="mt-1 text-sm text-muted-foreground">{emptyHint}</p>
         </div>
       </div>
@@ -43,14 +40,14 @@ export function Ledger({
   }
 
   return (
-    <div className="relative h-72 overflow-auto rounded-lg border [scrollbar-width:thin]">
+    <div className="relative h-72 overflow-auto border-b border-foreground [scrollbar-width:thin]">
       <table className="w-full font-mono text-xs">
-        <thead className="sticky top-0 z-10 bg-card/90 text-left text-[10px] uppercase tracking-wider text-muted-foreground backdrop-blur">
-          <tr className="border-b">
-            <th className="w-14 px-3 py-2 font-normal">#</th>
-            <th className="px-3 py-2 font-normal">{voterLabel}</th>
-            <th className="hidden px-3 py-2 font-normal sm:table-cell">Ciphertext</th>
-            <th className="px-3 py-2 text-right font-normal">Time</th>
+        <thead className="sticky top-0 z-10 bg-background text-left text-[10px] font-bold tracking-wider uppercase">
+          <tr className="border-b border-foreground">
+            <th className="w-14 py-2 pr-3 font-bold">#</th>
+            <th className="px-3 py-2 font-bold">{voterLabel}</th>
+            <th className="hidden px-3 py-2 font-bold sm:table-cell">Ciphertext</th>
+            <th className="px-3 py-2 text-right font-bold">Time</th>
           </tr>
         </thead>
         <tbody>
@@ -68,7 +65,7 @@ export function Ledger({
                 transition={{ duration: 0.9, ease: "easeOut" }}
                 className={cn("border-b last:border-b-0", r.seq === highlight && "[&>td:first-child]:text-brand")}
               >
-                <td className="px-3 py-2 tabular-nums text-muted-foreground">{String(r.seq).padStart(4, "0")}</td>
+                <td className="py-2 pr-3 tabular-nums text-muted-foreground">{String(r.seq).padStart(4, "0")}</td>
                 <td className="px-3 py-2">{truncateMiddle(r.voter, 6)}</td>
                 <td className="hidden px-3 py-2 text-muted-foreground sm:table-cell">
                   {truncateMiddle(r.ciphertext, 10)}

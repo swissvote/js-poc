@@ -1,38 +1,34 @@
 import { ALGORITHM } from "@swissvote/protocol";
-import { KeyRound, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Election } from "@/lib/election";
 
 export function ElectionCard({ election, status }: { election: Election | null; status?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background">
-        <KeyRound className="size-4.5" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="grid grid-cols-12 gap-x-6 gap-y-4 bg-foreground p-6 text-background">
+      <div className="col-span-12 md:col-span-7">
+        <p className="text-xs font-bold tracking-wide text-background/60 uppercase">Election</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {election ? (
-            <h2 className="font-medium tracking-tight">{election.title}</h2>
+            <h2 className="text-2xl leading-tight font-bold tracking-tight">{election.title}</h2>
           ) : (
-            <Skeleton className="h-5 w-56" />
+            <Skeleton className="h-7 w-64 bg-background/15" />
           )}
-          {status}
-        </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-          <span>Election key fingerprint</span>
-          {election ? (
-            <code className="font-mono tracking-wide text-foreground/80">{election.fingerprint}</code>
-          ) : (
-            <Skeleton className="h-3.5 w-72" />
-          )}
+          <span className="[&_[data-slot=badge]]:rounded-none [&_[data-slot=badge]]:border-background/30 [&_[data-slot=badge]]:text-background">
+            {status}
+          </span>
         </div>
       </div>
-      <div className="flex gap-2">
-        <Badge variant="outline" className="gap-1.5 font-mono text-[11px] font-normal">
-          <ShieldCheck className="size-3 text-success" />
+      <div className="col-span-12 md:col-span-5 md:border-l md:border-background/25 md:pl-6">
+        <p className="text-xs font-bold tracking-wide text-background/60 uppercase">Key fingerprint</p>
+        {election ? (
+          <code className="mt-2 block font-mono text-sm leading-relaxed tracking-wide">{election.fingerprint}</code>
+        ) : (
+          <Skeleton className="mt-2 h-10 w-full bg-background/15" />
+        )}
+        <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] text-background/60">
+          <span className="size-2 bg-brand" />
           {ALGORITHM}
-        </Badge>
+        </p>
       </div>
     </div>
   );

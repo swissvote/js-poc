@@ -16,7 +16,7 @@ import {
   sealBallot,
   type TallyResult,
 } from "@/lib/election";
-import { Panel } from "./panel";
+import { Panel, SectionLabel } from "./panel";
 import { Results } from "./results-lazy";
 
 const CROWD = 50;
@@ -106,21 +106,21 @@ export default function SimulationPage() {
     <>
       <Hero />
 
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-12 sm:px-6">
-        <SectionLabel n="01" title="Protocol" />
+      <div className="mx-auto max-w-6xl space-y-10 px-4 pt-20 sm:px-6">
+        <SectionLabel n="01" title="Protocol" aside="Four steps, all in the open" />
         <Protocol active={step} />
       </div>
 
-      <div id="ballot" className="mx-auto max-w-6xl scroll-mt-20 space-y-6 px-4 pt-16 sm:px-6">
+      <div id="ballot" className="mx-auto max-w-6xl scroll-mt-20 space-y-10 px-4 pt-24 sm:px-6">
         <SectionLabel n="02" title="Simulation" aside="Runs entirely in your browser" />
         <ElectionCard election={election} />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="grid grid-cols-12 gap-x-6 gap-y-14 pt-4">
+          <div className="col-span-12 lg:sticky lg:top-20 lg:col-span-5 lg:self-start">
             <Ballot election={election} onCast={onCast} onProgress={setProgress} />
           </div>
 
-          <div className="space-y-6">
+          <div className="col-span-12 space-y-14 lg:col-span-7">
             <Panel
               title="Public ledger"
               description={`${ballots.length.toLocaleString()} encrypted ${ballots.length === 1 ? "ballot" : "ballots"}`}
@@ -147,7 +147,7 @@ export default function SimulationPage() {
               {result ? (
                 <Results key={result.n + result.dt} result={result} />
               ) : (
-                <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+                <p className="border-l-2 border-foreground py-2 pl-4 text-sm text-muted-foreground">
                   {ballots.length === 0
                     ? "Nothing to count yet."
                     : "Ready when you are. Results stay sealed until the tally."}
@@ -158,15 +158,5 @@ export default function SimulationPage() {
         </div>
       </div>
     </>
-  );
-}
-
-export function SectionLabel({ n, title, aside }: { n: string; title: string; aside?: string }) {
-  return (
-    <div className="flex items-baseline gap-3 border-b pb-3">
-      <span className="font-mono text-xs text-brand">{n}</span>
-      <h2 className="text-sm font-medium tracking-tight">{title}</h2>
-      {aside && <span className="ml-auto text-xs text-muted-foreground">{aside}</span>}
-    </div>
   );
 }

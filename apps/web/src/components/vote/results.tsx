@@ -24,7 +24,7 @@ export function Results({ result, caption }: { result: TallyResult; caption?: st
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.2, 0, 0, 1] }}
     >
-      <div className="grid grid-cols-3 divide-x rounded-lg border">
+      <div className="grid grid-cols-3 gap-x-6">
         <Stat label="Ballots" value={result.n.toLocaleString()} />
         <Stat label="Decrypt + count" value={`${result.dt.toLocaleString()} ms`} />
         <Stat
@@ -52,10 +52,10 @@ export function Results({ result, caption }: { result: TallyResult; caption?: st
             />
             <Bar
               dataKey="votes"
-              radius={4}
+              radius={0}
               isAnimationActive
               animationDuration={700}
-              background={{ fill: "var(--muted)", radius: 4 }}
+              background={{ fill: "var(--muted)", radius: 0 }}
             >
               {data.map((d) => (
                 <Cell key={d.option} fill={d.votes === max && max > 0 ? "var(--chart-1)" : "var(--chart-2)"} />
@@ -71,7 +71,7 @@ export function Results({ result, caption }: { result: TallyResult; caption?: st
             return (
               <li key={d.option} className="flex items-baseline justify-between gap-3">
                 <span className={cn("flex items-center gap-2", lead && "font-medium")}>
-                  <span className={cn("size-2 rounded-full", lead ? "bg-chart-1" : "bg-chart-2")} />
+                  <span className={cn("size-2.5", lead ? "bg-chart-1" : "bg-chart-2")} />
                   Option {d.option}
                 </span>
                 <span className="font-mono tabular-nums text-muted-foreground">
@@ -89,9 +89,9 @@ export function Results({ result, caption }: { result: TallyResult; caption?: st
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1 font-mono text-lg tabular-nums tracking-tight">{value}</div>
+    <div className="border-t-2 border-foreground pt-2">
+      <div className="text-[11px] font-bold tracking-wider uppercase">{label}</div>
+      <div className="mt-1 text-4xl leading-none font-bold tracking-tighter tabular-nums">{value}</div>
     </div>
   );
 }

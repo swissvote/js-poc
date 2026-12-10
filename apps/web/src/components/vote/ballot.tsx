@@ -3,7 +3,6 @@ import { Check, Dices, Loader2, Lock } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -61,120 +60,117 @@ export function Ballot({
   }
 
   return (
-    <Card className="gap-0 py-0">
-      <form onSubmit={cast}>
-        <CardHeader className="border-b py-5">
-          <CardTitle className="text-base">Your ballot</CardTitle>
-          <CardDescription>Encrypted on this device before anything is sent.</CardDescription>
-        </CardHeader>
+    <form onSubmit={cast} className="border-t-2 border-foreground pt-4">
+      <h3 className="text-xl font-bold tracking-tight">Your ballot</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Encrypted on this device before anything is sent.</p>
 
-        <CardContent className="space-y-6 py-6">
-          <div className="space-y-2">
-            <Label htmlFor={`${ids}-voter`}>Voter ID</Label>
-            <div className="flex gap-2">
-              <Input
-                id={`${ids}-voter`}
-                value={voterId}
-                onChange={(e) => setVoterId(e.target.value)}
-                placeholder="e.g. your AHV number"
-                autoComplete="off"
-                spellCheck={false}
-                className="font-mono"
-              />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setVoterId(friendlyId())}
-                    aria-label="Generate a random voter ID"
-                  >
-                    <Dices />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Random voter ID</TooltipContent>
-              </Tooltip>
-            </div>
-            <p className="flex h-4 items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-              <span className="text-muted-foreground/70">sha256</span>
-              <span className="truncate">{digest ? truncateMiddle(digest, 12) : "—"}</span>
-            </p>
-          </div>
-
-          <fieldset className="space-y-2">
-            <legend className="mb-2 text-sm font-medium">Choice</legend>
-            <div role="radiogroup" className="grid gap-2">
-              {OPTIONS.map((opt) => {
-                const selected = choice === opt.id;
-                return (
-                  <label
-                    key={opt.id}
-                    className={cn(
-                      "group relative flex cursor-pointer items-center gap-4 rounded-lg border bg-background px-4 py-3 transition-all",
-                      "hover:border-foreground/25 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50",
-                      selected && "border-foreground/80 bg-accent/60 shadow-xs",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name={`${ids}-choice`}
-                      value={opt.id}
-                      checked={selected}
-                      onChange={() => setChoice(opt.id)}
-                      className="sr-only"
-                    />
-                    <span
-                      className={cn(
-                        "flex size-8 shrink-0 items-center justify-center rounded-md border font-mono text-sm transition-colors",
-                        selected ? "border-transparent bg-foreground text-background" : "text-muted-foreground",
-                      )}
-                    >
-                      {opt.id}
-                    </span>
-                    <span className="flex-1">
-                      <span className="block text-sm font-medium">{opt.label}</span>
-                      <span className="block text-xs text-muted-foreground">{opt.hint}</span>
-                    </span>
-                    <Check
-                      className={cn("size-4 text-foreground opacity-0 transition-opacity", selected && "opacity-100")}
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        </CardContent>
-
-        <CardFooter className="flex-col items-stretch gap-4 border-t py-5">
-          <Button type="submit" size="lg" disabled={!canCast} className="w-full">
-            {busy ? <Loader2 className="animate-spin" /> : <Lock />}
-            Seal and cast ballot
-          </Button>
-
-          <AnimatePresence initial={false}>
-            {receipt && (
-              <motion.div
-                key={receipt.castAt}
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
-                className="overflow-hidden"
+      <div className="mt-8 space-y-2">
+        <Label htmlFor={`${ids}-voter`} className="text-xs font-bold tracking-wide uppercase">
+          Voter ID
+        </Label>
+        <div className="flex">
+          <Input
+            id={`${ids}-voter`}
+            value={voterId}
+            onChange={(e) => setVoterId(e.target.value)}
+            placeholder="e.g. your AHV number"
+            autoComplete="off"
+            spellCheck={false}
+            className="h-11 border-foreground font-mono"
+          />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setVoterId(friendlyId())}
+                aria-label="Generate a random voter ID"
+                className="size-11 border-foreground border-l-0"
               >
-                <div className="rounded-lg border border-dashed bg-muted/40 p-3 font-mono text-[11px] leading-relaxed">
-                  <div className="mb-1.5 flex items-center gap-1.5 font-sans text-xs font-medium text-success">
-                    <Check className="size-3.5" /> Receipt
-                  </div>
-                  <Row k="digest" v={truncateMiddle(receipt.voterHash, 14)} />
-                  <Row k="ballot" v={truncateMiddle(bytesToBase64(receipt.ciphertext), 14)} />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </CardFooter>
-      </form>
-    </Card>
+                <Dices />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Random voter ID</TooltipContent>
+          </Tooltip>
+        </div>
+        <p className="flex h-4 items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+          <span className="text-brand">sha256</span>
+          <span className="truncate">{digest ? truncateMiddle(digest, 12) : "—"}</span>
+        </p>
+      </div>
+
+      <fieldset className="mt-8">
+        <legend className="mb-2 text-xs font-bold tracking-wide uppercase">Choice</legend>
+        <div role="radiogroup" className="border-t border-foreground">
+          {OPTIONS.map((opt) => {
+            const selected = choice === opt.id;
+            return (
+              <label
+                key={opt.id}
+                className={cn(
+                  "group flex cursor-pointer items-center gap-5 border-b border-foreground px-1 py-3 transition-colors",
+                  "hover:bg-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+                  selected && "bg-foreground text-background hover:bg-foreground",
+                )}
+              >
+                <input
+                  type="radio"
+                  name={`${ids}-choice`}
+                  value={opt.id}
+                  checked={selected}
+                  onChange={() => setChoice(opt.id)}
+                  className="sr-only"
+                />
+                <span
+                  className={cn("w-10 text-4xl leading-none font-bold tracking-tighter", !selected && "text-brand")}
+                >
+                  {opt.id}
+                </span>
+                <span className="flex-1">
+                  <span className="block font-bold">{opt.label}</span>
+                  <span className={cn("block text-sm", selected ? "text-background/70" : "text-muted-foreground")}>
+                    {opt.hint}
+                  </span>
+                </span>
+                <Check className={cn("mr-2 size-5 opacity-0 transition-opacity", selected && "opacity-100")} />
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <Button
+        type="submit"
+        size="lg"
+        disabled={!canCast}
+        className="mt-8 h-12 w-full bg-brand text-base font-bold text-brand-foreground hover:bg-brand/90"
+      >
+        {busy ? <Loader2 className="animate-spin" /> : <Lock />}
+        Seal and cast ballot
+      </Button>
+
+      <AnimatePresence initial={false}>
+        {receipt && (
+          <motion.div
+            key={receipt.castAt}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 border-l-2 border-brand py-1 pl-3 font-mono text-[11px] leading-relaxed">
+              <div className="mb-1.5 flex items-center gap-1.5 font-sans text-xs font-bold tracking-wide uppercase">
+                <Check className="size-3.5 text-brand" /> Receipt
+              </div>
+              <Row k="digest" v={truncateMiddle(receipt.voterHash, 14)} />
+              <Row k="ballot" v={truncateMiddle(bytesToBase64(receipt.ciphertext), 14)} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </form>
   );
 }
 
