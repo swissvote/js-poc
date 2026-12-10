@@ -1,4 +1,4 @@
-import { bytesToBase64, friendlyId, sha256, truncateMiddle } from "@swissvote/protocol";
+import { friendlyId, truncateMiddle, voterHash } from "@swissvote/protocol";
 import { Check, Dices, Loader2, Lock } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState } from "react";
@@ -31,7 +31,7 @@ export function Ballot({
   useEffect(() => {
     let live = true;
     if (!voterId.trim()) setDigest("");
-    else sha256(voterId.trim()).then((d) => live && setDigest(d));
+    else voterHash(voterId).then((d) => live && setDigest(d));
     return () => {
       live = false;
     };
@@ -165,7 +165,7 @@ export function Ballot({
                 <Check className="size-3.5 text-brand" /> Receipt
               </div>
               <Row k="digest" v={truncateMiddle(receipt.voterHash, 14)} />
-              <Row k="ballot" v={truncateMiddle(bytesToBase64(receipt.ciphertext), 14)} />
+              <Row k="ballot" v={truncateMiddle(receipt.ciphertext, 14)} />
             </div>
           </motion.div>
         )}

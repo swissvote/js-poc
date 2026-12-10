@@ -7,11 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
-      - run: bun run test
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo clippy -p swissvote-protocol --features wasm --target wasm32-unknown-unknown --locked -- -D warnings
+      - name: WebAssembly build
+        run: bun run wasm
+      - name: Tests (Rust, then the WebAssembly package under bun)
+        run: bun run test
+      - name: Generated TypeScript bindings are committed
+        run: git diff --exit-code -- apps/web/src/bindings.ts
       - run: bun fmt --check
       - run: bun check
       - run: bun run build

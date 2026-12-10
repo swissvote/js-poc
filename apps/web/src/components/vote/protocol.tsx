@@ -2,9 +2,15 @@ import { cn } from "@/lib/utils";
 
 const STEPS = [
   { title: "Commit", body: "Your voter ID is hashed locally with SHA-256. Only the digest ever leaves the device." },
-  { title: "Seal", body: "Your choice is encrypted with RSA-OAEP under the election's public key, in the browser." },
+  {
+    title: "Seal",
+    body: "Your choice is encrypted with ElGamal under the election's public key, in the browser, by the same Rust code the server runs.",
+  },
   { title: "Publish", body: "Digest and ciphertext are appended to a public ledger anyone can audit." },
-  { title: "Tally", body: "The key holder decrypts the ledger and publishes the count, with timings." },
+  {
+    title: "Tally",
+    body: "The key holder adds up the encrypted ballots and decrypts one total per option, with timings.",
+  },
 ];
 
 export function Protocol({ active }: { active: number }) {

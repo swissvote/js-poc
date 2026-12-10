@@ -12,8 +12,6 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@orpc/client": "^1.17.3",
-    "@orpc/contract": "^1.17.3",
-    "@orpc/openapi-client": "^1.17.3",
     "@swissvote/protocol": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

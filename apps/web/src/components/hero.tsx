@@ -6,7 +6,7 @@ import { links } from "@/config";
 const ease = [0.2, 0, 0, 1] as const;
 
 const FACTS = [
-  { k: "Encryption", v: "RSA-OAEP 2048" },
+  { k: "Encryption", v: "ElGamal · ristretto255" },
   { k: "Voter identity", v: "SHA-256 digest" },
   { k: "Plaintext on the wire", v: "0 bytes" },
 ];

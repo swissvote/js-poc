@@ -1,4 +1,4 @@
-import { bytesToBase64, friendlyId } from "@swissvote/protocol";
+import { friendlyId } from "@swissvote/protocol";
 import { Loader2, Sigma, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -94,7 +94,7 @@ export default function SimulationPage() {
       ballots.map((b, i) => ({
         seq: i + 1,
         voter: b.voterHash,
-        ciphertext: bytesToBase64(b.ciphertext),
+        ciphertext: b.ciphertext,
         castAt: b.castAt,
       })),
     [ballots],
@@ -136,7 +136,7 @@ export default function SimulationPage() {
 
             <Panel
               title="Tally"
-              description="The trustee decrypts every ballot with the election's private key."
+              description="The trustee adds up the encrypted ballots and decrypts one total per option."
               actions={
                 <Button size="sm" onClick={runTally} disabled={ballots.length === 0 || busy !== null}>
                   {busy === "tally" ? <Loader2 className="animate-spin" /> : <Sigma />}

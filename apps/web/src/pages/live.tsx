@@ -1,23 +1,17 @@
-import { isDefinedError, safe } from "@orpc/client";
-import {
-  bytesToBase64,
-  type ElectionEvent,
-  type ElectionInfo,
-  type LedgerEntry,
-  type Receipt,
-  truncateMiddle,
-} from "@swissvote/protocol";
+import { safe } from "@orpc/client";
+import { truncateMiddle } from "@swissvote/protocol";
 import { Loader2, LockKeyhole, RotateCcw, Sigma, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { ElectionInfo, LedgerEntry, Receipt } from "@/bindings";
 import { Ballot } from "@/components/vote/ballot";
 import { ElectionCard } from "@/components/vote/election-card";
 import { Ledger } from "@/components/vote/ledger";
 import { apiUrl } from "@/config";
-import { api } from "@/lib/api";
+import { api, type ElectionEvent, openElectionEvents, serverError } from "@/lib/api";
 import { type Ballot as BallotT, type Election, makeElection, type TallyResult } from "@/lib/election";
 import { cn } from "@/lib/utils";
 import { Panel, SectionLabel } from "./panel";
@@ -74,7 +68,7 @@ export default function LivePage() {
       for (let delay = 1000; !ac.signal.aborted; delay = Math.min(delay * 2, 15_000)) {
         try {
           await refresh();
-          const stream = await api.election.events(undefined, { signal: ac.signal });
+          const stream = await openElectionEvents(ac.signal);
           setConn("live");
           delay = 1000;
           for await (const ev of stream) onEvent(ev);
@@ -92,11 +86,11 @@ export default function LivePage() {
     async (b: BallotT) => {
       if (!info) return false;
       const { error, data } = await safe(
-        api.ballots.cast({ electionId: info.id, voterHash: b.voterHash, ciphertext: bytesToBase64(b.ciphertext) }),
+        api.ballots.cast({ electionId: info.id, voterHash: b.voterHash, ciphertext: b.ciphertext }),
       );
       if (error) {
-        toast.error(isDefinedError(error) ? error.message : "Could not reach the tally server");
-        if (isDefinedError(error) && error.code !== "ALREADY_VOTED") void refresh();
+        toast.error(serverError(error)?.message ?? "Could not reach the tally server");
+        if (serverError(error) && serverError(error)?.code !== "ALREADY_VOTED") void refresh();
         return false;
       }
       setReceipt(data);
@@ -121,9 +115,9 @@ export default function LivePage() {
       <div className="max-w-2xl pb-6">
         <h1 className="text-[clamp(3rem,8vw,6rem)] leading-[0.9] font-bold tracking-[-0.045em]">Live election</h1>
         <p className="mt-4 text-pretty text-muted-foreground">
-          The same sealed ballot, sent to a real tally server over REST. While the polls are open the server only stores
-          ciphertexts: nothing is decrypted until the trustee closes the election, and then everything is counted at
-          once.
+          The same sealed ballot, sent to a real tally server written in Rust. While the polls are open the server only
+          stores ciphertexts: nothing is decrypted until the trustee closes the election, and then everything is counted
+          at once.
         </p>
       </div>
 
@@ -184,7 +178,10 @@ export default function LivePage() {
               />
             </Panel>
 
-            <Panel title="Tally" description={open ? "Sealed until the polls close." : "Decrypted once, at close."}>
+            <Panel
+              title="Tally"
+              description={open ? "Sealed until the polls close." : "Added up encrypted, decrypted once at close."}
+            >
               {result ? (
                 <ClosedTally result={result} onReset={refresh} />
               ) : (
@@ -215,7 +212,7 @@ function CloseControl({ disabled, onClosed }: { disabled: boolean; onClosed: () 
     const { error } = await safe(api.election.close({ token: token || undefined }));
     setBusy(false);
     setArmed(false);
-    if (error) return void toast.error(isDefinedError(error) ? error.message : "Could not reach the tally server");
+    if (error) return void toast.error(serverError(error)?.message ?? "Could not reach the tally server");
     toast.success("Polls closed. Ledger decrypted and counted.");
     await onClosed();
   }
@@ -253,7 +250,7 @@ function ClosedTally({ result, onReset }: { result: TallyResult; onReset: () => 
     setBusy(true);
     const { error } = await safe(api.election.reset({}));
     setBusy(false);
-    if (error) return void toast.error(isDefinedError(error) ? error.message : "Could not reach the tally server");
+    if (error) return void toast.error(serverError(error)?.message ?? "Could not reach the tally server");
     await onReset();
   }
   return (
